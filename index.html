@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barrilha Leve (Carbonato de Sódio) | Ekoquim</title>
+    <link rel="icon" href="https://ekoquim.com/wp-content/uploads/2026/03/cropped-favicon-32x32.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --bg:#0b1220;--bg-2:#0f172a;--card:rgba(51,65,85,.45);--surface:rgba(71,85,105,.55);
+            --accent:#0abab5;--accent-lt:#5eead4;--accent-dk:#0f766e;--accent-xlt:#99f6e4;--green:#10b981;
+            --t1:#f1f5f9;--t2:#94a3b8;--t3:#64748b;--brd:rgba(148,163,184,.12);
+            --glass:rgba(148,163,184,.05);--glass-brd:rgba(148,163,184,.15);
+            --radius:16px;
+        }
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t1);line-height:1.6;overflow-x:hidden}
+        a{color:inherit}
+
+        /* ── SCROLL PROGRESS BAR ── */
+        .scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-lt),var(--accent));z-index:10000;width:0;transition:none}
+
+        /* ── DYNAMIC GRADIENT BACKGROUND ── */
+        .bg-gradient{position:fixed;inset:0;pointer-events:none;z-index:-2;background:
+            radial-gradient(ellipse 80% 50% at 20% 100%,rgba(10,186,181,.14),transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 100%,rgba(15,118,110,.1),transparent 60%),
+            radial-gradient(ellipse 50% 30% at 50% 0%,rgba(94,234,212,.06),transparent 60%),
+            linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%)}
+
+        /* ── SPARKS / PARTICLES CANVAS ── */
+        .sparks-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.95;mix-blend-mode:screen}
+
+        /* ── NOISE OVERLAY ── */
+        body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeLeft{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes fadeRight{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+        @keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+        @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(10,186,181,.3)}50%{box-shadow:0 0 0 12px rgba(10,186,181,0)}}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+        @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+        @keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,-60px) scale(1.1)}66%{transform:translate(-40px,40px) scale(.95)}}
+        @keyframes orbFloat2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-60px,80px) scale(.9)}66%{transform:translate(60px,-30px) scale(1.15)}}
+        @keyframes orbFloat3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,60px) scale(1.08)}}
+        @keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+        @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        @keyframes textReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+        @keyframes borderGlow{0%,100%{border-color:rgba(10,186,181,.15)}50%{border-color:rgba(10,186,181,.4)}}
+
+        /* ── SCROLL REVEAL ── */
+        .fade-in{opacity:0;transform:translateY(40px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .fade-in.visible{opacity:1;transform:translateY(0)}
+        .fade-left{opacity:0;transform:translateX(-50px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .fade-left.visible{opacity:1;transform:translateX(0)}
+        .fade-right{opacity:0;transform:translateX(50px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+        .fade-right.visible{opacity:1;transform:translateX(0)}
+        .scale-in{opacity:0;transform:scale(.85);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+        .scale-in.visible{opacity:1;transform:scale(1)}
+
+        /* Stagger children */
+        .stagger .fade-in:nth-child(1),.stagger .scale-in:nth-child(1){transition-delay:.05s}
+        .stagger .fade-in:nth-child(2),.stagger .scale-in:nth-child(2){transition-delay:.12s}
+        .stagger .fade-in:nth-child(3),.stagger .scale-in:nth-child(3){transition-delay:.19s}
+        .stagger .fade-in:nth-child(4),.stagger .scale-in:nth-child(4){transition-delay:.26s}
+        .stagger .fade-in:nth-child(5),.stagger .scale-in:nth-child(5){transition-delay:.33s}
+        .stagger .fade-in:nth-child(6),.stagger .scale-in:nth-child(6){transition-delay:.4s}
+        .stagger .fade-in:nth-child(7),.stagger .scale-in:nth-child(7){transition-delay:.47s}
+        .stagger .fade-in:nth-child(8),.stagger .scale-in:nth-child(8){transition-delay:.54s}
+        .stagger .fade-in:nth-child(9),.stagger .scale-in:nth-child(9){transition-delay:.61s}
+
+        /* ── NAV ── */
+        nav{position:fixed;top:0;width:100%;z-index:1000;background:rgba(11,18,32,.7);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid transparent;transition:all .4s cubic-bezier(.22,1,.36,1)}
+        nav.scrolled{background:rgba(11,18,32,.92);border-bottom-color:var(--glass-brd);box-shadow:0 4px 30px rgba(0,0,0,.5)}
+        .nav-i{max-width:1200px;margin:auto;padding:.5rem 2rem;display:flex;align-items:center;justify-content:space-between}
+        .nav-i .logo img{height:64px;transition:transform .3s}
+        .nav-i .logo:hover img{transform:scale(1.05)}
+        .nav-l{display:flex;gap:1.8rem;align-items:center}
+        .nav-l a{color:var(--t2);text-decoration:none;font-size:.88rem;font-weight:500;transition:color .3s;position:relative}
+        .nav-l a:not(.nav-cta)::after{content:'';position:absolute;bottom:-4px;left:50%;width:0;height:2px;background:var(--accent);transition:all .3s cubic-bezier(.22,1,.36,1);transform:translateX(-50%)}
+        .nav-l a:not(.nav-cta):hover::after{width:100%}
+        .nav-l a.active{color:var(--accent)}
+        .nav-l a.active::after{width:100%}
+        .nav-l a:hover{color:var(--accent)}
+        .nav-cta{background:var(--accent)!important;color:#fff!important;padding:.5rem 1.2rem;border-radius:8px;font-weight:700!important;transition:all .3s!important;animation:pulse 2s infinite}
+        .nav-cta:hover{background:var(--accent-lt)!important;transform:scale(1.05)}
+        .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+        .hamburger span{width:24px;height:2px;background:var(--t1);transition:all .3s;border-radius:2px}
+        .hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+        .hamburger.active span:nth-child(2){opacity:0}
+        .hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+        .mobile-menu{display:none;position:fixed;top:75px;left:0;right:0;background:rgba(11,18,32,.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:2rem;border-bottom:1px solid var(--glass-brd);z-index:999}
+        .mobile-menu.open{display:flex;flex-direction:column;gap:1.2rem;animation:fadeUp .3s ease}
+        .mobile-menu a{color:var(--t1);text-decoration:none;font-size:1.1rem;font-weight:600;padding:.5rem 0;border-bottom:1px solid var(--brd)}
+
+        /* ── HERO ── */
+        .hero{padding:8rem 2rem 5rem;position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center}
+        .hero-bg{position:absolute;inset:0;z-index:0}
+        .hero-orb{position:absolute;border-radius:50%;filter:blur(100px);will-change:transform}
+        .hero-orb-1{width:600px;height:600px;background:rgba(10,186,181,.12);top:-15%;right:-10%;animation:orbFloat1 18s ease-in-out infinite}
+        .hero-orb-2{width:400px;height:400px;background:rgba(15,118,110,.08);bottom:-10%;left:-5%;animation:orbFloat2 22s ease-in-out infinite}
+        .hero-orb-3{width:300px;height:300px;background:rgba(94,234,212,.06);top:50%;left:30%;animation:orbFloat3 15s ease-in-out infinite}
+        .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(10,186,181,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(10,186,181,.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,#000 20%,transparent 100%)}
+        .hero-i{max-width:1200px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;position:relative;z-index:1}
+        .badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(10,186,181,.1);border:1px solid rgba(10,186,181,.25);padding:.35rem 1rem;border-radius:50px;font-size:.75rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.2rem;animation:fadeUp .6s ease .2s both}
+        .hero h1{font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:900;line-height:1.08;margin-bottom:1.2rem;animation:fadeUp .6s ease .4s both}
+        .hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent-lt),var(--accent));background-size:200% auto;animation:gradientShift 4s ease infinite;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero-d{font-size:1.05rem;color:var(--t2);margin-bottom:1.8rem;line-height:1.8;max-width:520px;animation:fadeUp .6s ease .6s both}
+        .hero-s{display:flex;gap:2.5rem;margin-bottom:2rem;animation:fadeUp .6s ease .8s both}
+        .hero-sv{font-size:1.7rem;font-weight:900;color:var(--accent)}
+        .hero-sl{font-size:.7rem;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+        .hero-b{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp .6s ease 1s both}
+
+        /* ── BUTTONS ── */
+        .btn-p{background:linear-gradient(135deg,var(--accent),var(--accent-dk));color:#fff;padding:.85rem 1.8rem;border:none;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .35s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+        .btn-p::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-lt),var(--accent));opacity:0;transition:opacity .35s}
+        .btn-p:hover::before{opacity:1}
+        .btn-p:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(10,186,181,.4)}
+        .btn-p svg,.btn-p span{position:relative;z-index:1}
+        .btn-p.btn-danger::before{background:linear-gradient(135deg,#f87171,#ef4444)}
+        .btn-p.btn-danger:hover{box-shadow:0 10px 30px rgba(239,68,68,.45)}
+        .btn-s{background:transparent;color:var(--t1);padding:.85rem 1.8rem;border:1px solid var(--glass-brd);border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .35s cubic-bezier(.22,1,.36,1)}
+        .btn-s:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);background:rgba(10,186,181,.05)}
+
+        /* ── HERO IMAGE ── */
+        .hero-img{display:flex;justify-content:center;align-items:center;position:relative;animation:fadeUp .8s ease .5s both;perspective:800px}
+        .hero-img img{max-width:420px;width:100%;filter:drop-shadow(0 20px 60px rgba(0,0,0,.6));animation:float 5s ease-in-out infinite;background:transparent;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+        .hero-glow{position:absolute;width:350px;height:350px;background:radial-gradient(circle,rgba(10,186,181,.15),transparent 70%);border-radius:50%;z-index:-1;animation:pulse 3s infinite}
+        .hero-ring{position:absolute;width:400px;height:400px;border:1px solid rgba(10,186,181,.08);border-radius:50%;z-index:-1;animation:spinCW 30s linear infinite}
+        .hero-ring-2{position:absolute;width:480px;height:480px;border:1px dashed rgba(10,186,181,.05);border-radius:50%;z-index:-1;animation:spinCW 45s linear infinite reverse}
+
+        /* ── CERTS ── */
+        .certs{background:rgba(15,23,42,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:2px solid var(--accent-dk);border-bottom:2px solid var(--accent-dk);padding:4rem 2rem;position:relative;overflow:hidden}
+        .certs::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 140px,rgba(10,186,181,.025) 140px,rgba(10,186,181,.025) 141px);pointer-events:none}
+        .certs-title{text-align:center;margin-bottom:2.5rem}
+        .certs-title h3{font-size:1.3rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+        .certs-title p{color:var(--t2);font-size:.9rem;margin-top:.5rem;max-width:550px;margin-left:auto;margin-right:auto}
+        .certs-i{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem}
+        .ci{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.4rem 1rem;background:rgba(10,186,181,.05);border:1px solid rgba(10,186,181,.12);border-radius:var(--radius);backdrop-filter:blur(8px);transition:all .45s cubic-bezier(.22,1,.36,1);cursor:default;text-align:center}
+        .ci:hover{background:rgba(10,186,181,.14);border-color:rgba(10,186,181,.4);transform:translateY(-6px) scale(1.02);box-shadow:0 16px 40px rgba(10,186,181,.12)}
+        .cc-icon{width:44px;height:44px;background:rgba(10,186,181,.08);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .4s cubic-bezier(.22,1,.36,1)}
+        .ci:hover .cc-icon{transform:scale(1.15) rotate(8deg);background:rgba(10,186,181,.18)}
+        .ci-label{color:var(--t1);font-size:.85rem;font-weight:700;white-space:nowrap}
+        .ci-desc{color:var(--t3);font-size:.7rem;font-weight:500}
+
+        /* ── SHARED ── */
+        section{padding:5rem 2rem;position:relative}
+        .ctn{max-width:1200px;margin:auto}
+        .sl{color:var(--accent);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem}
+        .sl::before{content:'';width:28px;height:2px;background:var(--accent);display:inline-block}
+        .st{font-size:clamp(1.8rem,3.5vw,2.4rem);font-weight:800;margin-bottom:.8rem;letter-spacing:-.02em}
+        .ss{color:var(--t2);font-size:1.05rem;max-width:600px}
+
+        /* ── ADVANTAGES ── */
+        .adv{background:linear-gradient(180deg,var(--bg),var(--bg-2))}
+        .adv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:2.5rem}
+        .adv-c{background:rgba(30,41,59,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--glass-brd);border-radius:var(--radius);padding:2rem;transition:all .45s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+        .adv-c:hover{border-color:rgba(10,186,181,.35);transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+        .adv-c::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-lt),var(--accent-dk));transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+        .adv-c:hover::after{transform:scaleX(1)}
+        .adv-c::before{content:'';position:absolute;top:-50%;right:-50%;width:150px;height:150px;background:radial-gradient(circle,rgba(10,186,181,.06),transparent 70%);border-radius:50%;transition:all .5s;opacity:0}
+        .adv-c:hover::before{opacity:1;top:-20%;right:-20%}
+        .adv-ic{width:52px;height:52px;border-radius:14px;background:rgba(10,186,181,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.2rem;transition:all .4s cubic-bezier(.22,1,.36,1)}
+        .adv-c:hover .adv-ic{transform:scale(1.12) rotate(5deg);background:rgba(10,186,181,.18)}
+        .adv-c h3{font-size:1.1rem;font-weight:700;margin-bottom:.6rem}
+        .adv-c p{color:var(--t2);font-size:.88rem;line-height:1.7}
+
+        /* ── SERVIÇOS ADICIONAIS ── */
+        .services{padding:5rem 2rem;position:relative}
+        .svc-card{max-width:780px;margin:2.5rem auto 0;background:rgba(15,23,42,.55);border:1px solid var(--glass-brd);border-radius:20px;padding:2rem;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+        .svc-hdr h3{font-size:1.2rem;font-weight:800;color:var(--t1);margin-bottom:.5rem}
+        .svc-hdr p{color:var(--t3);font-size:.88rem;line-height:1.6;max-width:92%}
+        .svc-divider{height:1px;background:rgba(148,163,184,.12);margin:1.4rem -2rem}
+        .svc-list{display:flex;flex-direction:column}
+        .svc-row{display:grid;grid-template-columns:auto 1fr auto;gap:1.1rem;padding:1.1rem 0;align-items:start;cursor:pointer;border-bottom:1px solid rgba(148,163,184,.08);transition:all .3s ease;user-select:none}
+        .svc-row:last-child{border-bottom:none}
+        .svc-row:hover{background:rgba(10,186,181,.03)}
+        .svc-row:has(.svc-toggle:checked){background:rgba(10,186,181,.05)}
+        .svc-tg{position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0;margin-top:.15rem}
+        .svc-toggle{opacity:0;width:0;height:0;position:absolute}
+        .svc-sw{position:absolute;inset:0;background:rgba(71,85,105,.6);border:1px solid rgba(148,163,184,.18);border-radius:999px;cursor:pointer;transition:all .3s cubic-bezier(.22,1,.36,1);display:block}
+        .svc-sw::before{content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;background:#cbd5e1;border-radius:50%;transition:all .3s cubic-bezier(.22,1,.36,1);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+        .svc-toggle:checked ~ .svc-sw{background:linear-gradient(135deg,var(--accent),var(--accent-dk));border-color:var(--accent);box-shadow:0 0 0 3px rgba(10,186,181,.18)}
+        .svc-toggle:checked ~ .svc-sw::before{left:20px;background:#fff}
+        .svc-toggle:focus-visible ~ .svc-sw{outline:2px solid var(--accent);outline-offset:3px}
+        .svc-info{min-width:0}
+        .svc-title{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.25rem}
+        .svc-title strong{color:var(--t1);font-size:.98rem;font-weight:700}
+        .svc-tag{font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+        .tag-eco{background:rgba(16,185,129,.15);color:#34d399}
+        .tag-log{background:rgba(59,130,246,.15);color:#60a5fa}
+        .tag-fin{background:rgba(168,85,247,.15);color:#c084fc}
+        .tag-port{background:rgba(245,158,11,.15);color:#fbbf24}
+        .svc-info p{color:var(--t3);font-size:.82rem;line-height:1.55;margin:0}
+        .svc-price{text-align:right;display:flex;flex-direction:column;gap:.15rem;min-width:85px}
+        .price-v{color:var(--accent-lt);font-size:1.05rem;font-weight:800;line-height:1;white-space:nowrap}
+        .price-l{color:var(--t3);font-size:.7rem;letter-spacing:.02em}
+        .svc-summary{max-width:780px;margin:1.4rem auto 0;padding:1.2rem 1.6rem;background:rgba(15,23,42,.55);border:1px solid var(--glass-brd);border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+        .svc-summary-i{display:flex;align-items:baseline;gap:.3rem;color:var(--t2);font-size:.9rem}
+        .svc-summary-l{color:var(--t3);font-size:.85rem}
+        .svc-summary-c{color:var(--accent);font-size:1.5rem;font-weight:800;min-width:1.5ch;display:inline-block}
+        @media(max-width:600px){
+            .svc-card{padding:1.4rem}
+            .svc-divider{margin:1.2rem -1.4rem}
+            .svc-row{grid-template-columns:auto 1fr;gap:.9rem}
+            .svc-price{grid-column:1/-1;text-align:left;padding-left:52px;flex-direction:row;align-items:baseline;gap:.4rem}
+            .svc-summary{flex-direction:column;text-align:center}
+        }
+
+        /* ── PROPOSAL MODAL ── */
+        .modal{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:1.5rem}
+        .modal.open{display:flex;animation:fadeUp .25s ease}
+        .modal-bg{position:absolute;inset:0;background:rgba(2,8,18,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        .modal-card{position:relative;background:linear-gradient(180deg,#0f172a 0%,#0b1220 100%);border:1px solid var(--glass-brd);border-radius:20px;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;padding:2rem;box-shadow:0 24px 80px rgba(0,0,0,.6);animation:fadeUp .35s cubic-bezier(.22,1,.36,1)}
+        .modal-x{position:absolute;top:1rem;right:1rem;width:36px;height:36px;border-radius:10px;background:rgba(148,163,184,.08);border:1px solid var(--glass-brd);color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s}
+        .modal-x:hover{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35);color:#f87171}
+        .modal-hd{margin-bottom:1.3rem;padding-right:2.5rem}
+        .modal-hd h3{font-size:1.4rem;font-weight:800;color:var(--t1);margin-bottom:.4rem}
+        .modal-hd p{color:var(--t2);font-size:.88rem;line-height:1.6}
+        .modal-form{display:flex;flex-direction:column;gap:.9rem}
+        .f-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+        .f-g{display:flex;flex-direction:column;gap:.35rem}
+        .f-g label{color:var(--t2);font-size:.78rem;font-weight:600;letter-spacing:.02em}
+        .f-g .req{color:#f87171}
+        .f-g input,.f-g textarea{background:rgba(15,23,42,.6);border:1px solid var(--glass-brd);border-radius:10px;padding:.7rem .9rem;color:var(--t1);font-family:inherit;font-size:.92rem;transition:all .25s;width:100%}
+        .f-g input:focus,.f-g textarea:focus{outline:none;border-color:var(--accent);background:rgba(10,186,181,.06);box-shadow:0 0 0 3px rgba(10,186,181,.15)}
+        .f-g input::placeholder,.f-g textarea::placeholder{color:var(--t3)}
+        .f-g textarea{resize:vertical;min-height:80px;line-height:1.5}
+        .f-toggle-row{display:inline-flex;align-items:center;gap:.75rem;padding:.6rem .9rem;background:rgba(15,23,42,.6);border:1px solid var(--glass-brd);border-radius:10px;cursor:pointer;width:fit-content;transition:all .25s}
+        .f-toggle-row:has(input:checked){border-color:var(--accent);background:rgba(10,186,181,.08)}
+        .f-tg{position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0}
+        .f-toggle-lbl{color:var(--t1);font-size:.9rem;font-weight:600;min-width:2.2ch}
+        .f-radio{display:flex;gap:.6rem;margin-top:.2rem}
+        .f-rlbl{flex:1;display:flex;align-items:center;gap:.5rem;padding:.65rem .9rem;background:rgba(15,23,42,.6);border:1px solid var(--glass-brd);border-radius:10px;cursor:pointer;color:var(--t2);font-size:.9rem;font-weight:600;transition:all .25s}
+        .f-rlbl input{accent-color:var(--accent);margin:0}
+        .f-rlbl:has(input:checked){border-color:var(--accent);background:rgba(10,186,181,.08);color:var(--t1)}
+        .f-rlbl:hover{border-color:rgba(10,186,181,.4)}
+        .f-pills{display:flex;flex-wrap:wrap;gap:.4rem}
+        .f-pill{background:rgba(10,186,181,.12);border:1px solid rgba(10,186,181,.3);color:var(--accent-lt);padding:.3rem .65rem;border-radius:6px;font-size:.76rem;font-weight:600}
+        .modal-ft{display:flex;justify-content:flex-end;gap:.6rem;margin-top:.8rem}
+        .modal-ft .btn-p,.modal-ft .btn-s{font-size:.88rem;padding:.7rem 1.3rem;border:1px solid transparent;cursor:pointer}
+        .modal-ft .btn-s{border-color:var(--glass-brd)}
+        body.modal-open{overflow:hidden}
+        @media(max-width:600px){
+            .modal{padding:1rem}
+            .modal-card{padding:1.4rem;border-radius:16px}
+            .f-row{grid-template-columns:1fr}
+            .modal-ft{flex-direction:column-reverse}
+            .modal-ft .btn-p,.modal-ft .btn-s{width:100%;justify-content:center}
+        }
+
+        /* ── APPLICATIONS ── */
+        .apps{background:var(--bg);overflow:hidden}
+        .apps-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.5rem}
+        .ac{background:rgba(30,41,59,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-brd);border-radius:var(--radius);overflow:hidden;transition:all .5s cubic-bezier(.22,1,.36,1);position:relative}
+        .ac:hover{border-color:rgba(10,186,181,.35);transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+        .ac .ac-img{overflow:hidden;position:relative}
+        .ac .ac-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(11,18,32,.75),transparent 50%);transition:opacity .4s}
+        .ac:hover .ac-img::after{opacity:.3}
+        .ac img{width:100%;height:160px;object-fit:cover;opacity:.8;transition:all .6s cubic-bezier(.22,1,.36,1)}
+        .ac:hover img{opacity:1;transform:scale(1.1)}
+        .ac-b{padding:1.3rem}
+        .ac h3{font-size:1rem;font-weight:700;margin-bottom:.4rem;transition:color .3s}
+        .ac:hover h3{color:var(--accent)}
+        .ac p{color:var(--t2);font-size:.85rem;line-height:1.6}
+
+        /* ── SPECS ── */
+        .specs{background:linear-gradient(180deg,var(--bg),var(--bg-2))}
+        .specs-g{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2.5rem;align-items:start}
+        .stbl{background:rgba(30,41,59,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--glass-brd);border-radius:var(--radius);overflow:hidden}
+        .stbl-h{background:rgba(10,186,181,.1);padding:1rem 1.5rem;border-bottom:1px solid var(--glass-brd)}
+        .stbl-h h3{font-size:.95rem;font-weight:700;color:var(--accent)}
+        .sr{display:flex;justify-content:space-between;padding:.75rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.88rem;transition:all .3s cubic-bezier(.22,1,.36,1)}
+        .sr:hover{background:rgba(10,186,181,.06);padding-left:1.8rem}
+        .sr:last-child{border-bottom:none}
+        .sr .l{color:var(--t2)}.sr .v{font-weight:600}
+        .sinfo{display:flex;flex-direction:column;gap:1.2rem}
+        .sh{background:rgba(30,41,59,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-brd);border-radius:var(--radius);padding:1.3rem;transition:all .4s cubic-bezier(.22,1,.36,1)}
+        .sh:hover{border-color:rgba(10,186,181,.3);box-shadow:0 8px 25px rgba(0,0,0,.25);transform:translateX(6px)}
+        .sh h4{font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+        .sh p{color:var(--t2);font-size:.88rem;line-height:1.7}
+        .sh a{color:var(--accent);text-decoration:none;font-weight:600;transition:color .3s}
+        .sh a:hover{color:var(--accent-lt);text-decoration:underline}
+
+        /* ── EU ORIGIN ── */
+        .origin{background:rgba(15,23,42,.7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--glass-brd);border-bottom:1px solid var(--glass-brd);overflow:hidden}
+        .origin::before{content:'';position:absolute;top:50%;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(10,186,181,.04),transparent 70%);border-radius:50%;pointer-events:none}
+        .origin-i{max-width:1200px;margin:auto;display:grid;grid-template-columns:auto 1fr;gap:2.5rem;align-items:center}
+        .origin-flag{width:120px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:all .4s cubic-bezier(.22,1,.36,1)}
+        .origin-flag:hover{transform:scale(1.1) rotate(2deg)}
+        .origin-t h3{font-size:1.3rem;font-weight:700;margin-bottom:.4rem}
+        .origin-t p{color:var(--t2);font-size:.92rem;line-height:1.8}
+
+        /* ── MISSION ── */
+        .mission{background:var(--bg);position:relative;overflow:hidden}
+        .mission::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(10,186,181,.03),transparent 70%);pointer-events:none}
+        .mission-quote{position:relative;max-width:700px;margin:auto;padding:2.5rem;background:rgba(30,41,59,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-brd);border-radius:var(--radius);transition:all .4s}
+        .mission-quote:hover{border-color:rgba(10,186,181,.2);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+        .mission-quote::before{content:'\201C';position:absolute;top:-.3em;left:1rem;font-size:5rem;color:var(--accent);opacity:.2;font-family:Georgia,serif;line-height:1}
+
+        /* ── CTA ── */
+        .cta{background:linear-gradient(165deg,var(--bg),var(--bg-2));text-align:center;position:relative;overflow:hidden}
+        .cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(10,186,181,.06),transparent 65%);border-radius:50%;animation:orbFloat1 20s ease-in-out infinite}
+        .cta .ctn{position:relative;z-index:1}
+        .cta h2{font-size:clamp(1.8rem,3.5vw,2.2rem);font-weight:800;margin-bottom:.8rem}
+        .cta-b{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem}
+
+        /* ── FOOTER ── */
+        footer{background:rgba(15,23,42,.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--glass-brd);padding:3rem 2rem 2rem}
+        .ft-i{max-width:1200px;margin:auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:2.5rem}
+        .ft-brand img{height:72px;margin-bottom:.8rem;transition:transform .3s}
+        .ft-brand img:hover{transform:scale(1.05)}
+        .ft-brand p{color:var(--t3);font-size:.82rem;line-height:1.7}
+        .ft-soc{display:flex;gap:.6rem;margin-top:.8rem}
+        .ft-soc a{width:36px;height:36px;background:rgba(51,65,85,.5);border:1px solid var(--brd);border-radius:10px;display:flex!important;align-items:center;justify-content:center;color:var(--t2);font-size:.75rem;text-decoration:none;transition:all .35s cubic-bezier(.22,1,.36,1)}
+        .ft-soc a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);background:rgba(10,186,181,.08)}
+        .ft-col h4{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:.8rem}
+        .ft-col p,.ft-col a{color:var(--t2);font-size:.82rem;line-height:1.8;text-decoration:none;display:block}
+        .ft-col a:hover{color:var(--accent)}
+        .ft-bot{max-width:1200px;margin:1.5rem auto 0;padding-top:1.2rem;border-top:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;gap:.8rem;color:var(--t3);font-size:.78rem;text-align:center}
+        .ft-bot img{height:160px;animation:spinCW 12s linear infinite}
+
+        /* ── WA FAB ── */
+        .wa{position:fixed;bottom:1.5rem;right:1.5rem;width:60px;height:60px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.5);z-index:999;transition:all .35s cubic-bezier(.22,1,.36,1);text-decoration:none;animation:pulse 2s infinite}
+        .wa:hover{transform:scale(1.15) rotate(10deg);box-shadow:0 8px 35px rgba(37,211,102,.6)}
+        .wa svg{width:28px;height:28px;fill:#fff}
+
+        /* ── PARALLAX SECTIONS ── */
+        [data-parallax]{transition:transform .1s linear;will-change:transform}
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:968px){
+            .hero{min-height:auto;padding:7rem 2rem 3rem}
+            .hero-i{grid-template-columns:1fr;text-align:center}
+            .hero-d{margin:0 auto 1.8rem}
+            .hero-s{justify-content:center}.hero-b{justify-content:center}
+            .hero-img{order:-1}.hero-img img{max-width:260px}
+            .hero-ring,.hero-ring-2{display:none}
+            .specs-g{grid-template-columns:1fr}
+            .origin-i{grid-template-columns:1fr;text-align:center;justify-items:center}
+            .apps-g{grid-template-columns:1fr 1fr}
+            .ft-i{grid-template-columns:1fr 1fr}
+            .nav-l{display:none}
+            .hamburger{display:flex}
+            .certs-i{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:.6rem}
+            .ci{padding:.8rem .5rem}
+            .ci-label{font-size:.7rem}
+            .sl{justify-content:center}
+            .sl::before{display:none}
+        }
+        @media(max-width:600px){
+            .hero h1{font-size:1.8rem}.st{font-size:1.6rem}
+            .apps-g,.adv-g{grid-template-columns:1fr}
+            .ft-i{grid-template-columns:1fr}
+            .ft-bot{flex-direction:column;gap:.8rem;text-align:center}
+            .certs-i{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+            .hero-s{gap:1.5rem}
+        }
+
+        /* ── SMOOTH SCROLL SNAP HINT (desktop only) ── */
+        @media(min-width:969px){
+            .ac-img{height:160px}
+        }
+    </style>
+</head>
+<body>
+
+<!-- DYNAMIC BACKGROUND LAYERS -->
+<div class="bg-gradient"></div>
+<canvas class="sparks-canvas" id="sparksCanvas" aria-hidden="true"></canvas>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+    <div class="nav-i">
+        <a href="https://ekoquim.com" class="logo"><img src="https://ekoquim.com/wp-content/uploads/2026/01/Ekoquim_Logo_NW.webp" alt="Ekoquim"></a>
+        <div class="nav-l">
+            <a href="#produto">Produto</a>
+            <a href="#vantagens">Vantagens</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#aplicacoes">Aplicações</a>
+            <a href="#especificacoes">Especificações</a>
+            <a href="#contato" class="nav-cta">Solicitar Cotação</a>
+        </div>
+        <div class="hamburger" onclick="this.classList.toggle('active');document.getElementById('mobileMenu').classList.toggle('open')">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#produto" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')">Produto</a>
+    <a href="#vantagens" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')">Vantagens</a>
+    <a href="#servicos" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')">Serviços</a>
+    <a href="#aplicacoes" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')">Aplicações</a>
+    <a href="#especificacoes" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')">Especificações</a>
+    <a href="#contato" onclick="document.getElementById('mobileMenu').classList.remove('open');document.querySelector('.hamburger').classList.remove('active')" style="color:var(--accent);font-weight:700">Solicitar Cotação</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="produto">
+    <div class="hero-bg">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <div class="hero-grid"></div>
+    </div>
+    <div class="hero-i">
+        <div>
+            <h1>Barrilha <span>Leve</span></h1>
+            <div class="badge">Carbonato de Sódio &bull; Na&#8322;CO&#8323;</div>
+            <p class="hero-d">Soda Ash Light — Carbonato de Sódio (Na&#8322;CO&#8323;) grau Premium, conforme norma GB/T 210-2022. Pureza mínima de 99,2%, ideal para indústria química, detergentes, vidros, síntese de silicatos e tratamento de água. Embalado em jumbo bags de 1.000 kg.</p>
+            <div class="hero-s">
+                <div><div class="hero-sv" data-count="99">0</div><div class="hero-sl">Pureza %</div></div>
+                <div><div class="hero-sv">Na&#8322;CO&#8323;</div><div class="hero-sl">Fórmula</div></div>
+                <div><div class="hero-sv" data-count="1000">0</div><div class="hero-sl">kg &bull; Big Bag</div></div>
+            </div>
+        </div>
+        <div class="hero-img" data-parallax="0.08">
+            <div class="hero-glow"></div>
+            <div class="hero-ring"></div>
+            <div class="hero-ring-2"></div>
+            <img src="BL%20Bag.svg" alt="Barrilha Leve - Big Bag 1.000 kg" style="background:transparent">
+        </div>
+    </div>
+</section>
+
+<!-- CERTS -->
+<div class="certs" id="certificacoes">
+    <div class="certs-title fade-in">
+        <h3>&#128737; Certificações de Qualidade</h3>
+        <p>Produto certificado com os mais altos padrões internacionais de qualidade, segurança e meio ambiente</p>
+    </div>
+    <div class="certs-i stagger">
+        <div class="ci scale-in">
+            <span class="cc-icon"><svg width="24" height="24" fill="none" stroke="#0abab5" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+            <span class="ci-label">ISO 9001:2025</span>
+            <span class="ci-desc">Gestão da Qualidade</span>
+        </div>
+        <div class="ci scale-in">
+            <span class="cc-icon"><svg width="24" height="24" fill="none" stroke="#4ade80" stroke-width="2" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L2 21l.73-3.63A9 9 0 1 1 17 8z"/><path d="M17 8l4-2"/></svg></span>
+            <span class="ci-label">ISO 14.001:2025</span>
+            <span class="ci-desc">Gestão Ambiental</span>
+        </div>
+        <div class="ci scale-in">
+            <span class="cc-icon"><svg width="24" height="24" fill="none" stroke="#a78bfa" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span class="ci-label">ISO 45.001:2025</span>
+            <span class="ci-desc">Saúde e Segurança Ocupacional</span>
+        </div>
+        <div class="ci scale-in">
+            <span class="cc-icon"><svg width="24" height="24" fill="none" stroke="#34d399" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+            <span class="ci-label">Non-GMO</span>
+            <span class="ci-desc">Livre de Transgênicos</span>
+        </div>
+        <div class="ci scale-in">
+            <span class="cc-icon"><svg width="24" height="24" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg></span>
+            <span class="ci-label">ZDHC</span>
+            <span class="ci-desc">Zero Discharge of Hazardous Chemicals</span>
+        </div>
+    </div>
+</div>
+
+<!-- VANTAGENS -->
+<section class="adv" id="vantagens">
+    <div class="ctn">
+        <div class="sl fade-in">Diferenciais</div>
+        <h2 class="st fade-in">Por que comprar com a Ekoquim?</h2>
+        <p class="ss fade-in">Condições exclusivas que combinam qualidade certificada com vantagens comerciais e logísticas.</p>
+        <div class="adv-g stagger">
+            <div class="adv-c fade-in">
+                <div class="adv-ic">&#128197;</div>
+                <h3>Prazo de Pagamento 90 Dias</h3>
+                <p>Condições comerciais flexíveis com prazo estendido, proporcionando maior fôlego financeiro para sua operação.</p>
+            </div>
+            <div class="adv-c fade-in">
+                <div class="adv-ic">&#128279;</div>
+                <h3>Fornecimento Alternativo e Confiável</h3>
+                <p>Diversifique sua cadeia de suprimentos com uma fonte independente e estável. Reduza a dependência de fornecedores únicos, mitigue riscos de desabastecimento e garanta continuidade operacional mesmo diante de oscilações de mercado.</p>
+            </div>
+            <div class="adv-c fade-in">
+                <div class="adv-ic">&#128230;</div>
+                <h3>Oferta Personalizada</h3>
+                <p>Embarques programados conforme a sua necessidade. Planejamos o fluxo de entregas de acordo com o seu consumo, otimizando estoque e capital de giro sem abrir mão da previsibilidade de abastecimento.</p>
+            </div>
+            <div class="adv-c fade-in">
+                <div class="adv-ic">&#127775;</div>
+                <h3>Assessoria Completa para Importação de Químicos</h3>
+                <p>Mais de 35 anos de experiência no mercado brasileiro de importação de produtos químicos e ingredientes. Conduzimos todo o processo &mdash; regulatório, aduaneiro, logístico e cambial &mdash; com segurança e agilidade.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SERVIÇOS ADICIONAIS -->
+<section class="services" id="servicos">
+    <div class="ctn">
+        <div class="sl fade-in">Configurar Proposta</div>
+        <h2 class="st fade-in">Serviços Adicionais</h2>
+        <div class="svc-card fade-in">
+            <div class="svc-hdr">
+                <p>Selecione os serviços para agregar à sua importação. Valores calculados sobre o preço CFR.</p>
+            </div>
+            <div class="svc-divider"></div>
+            <div class="svc-list">
+                <label class="svc-row">
+                    <div class="svc-tg"><input type="checkbox" class="svc-toggle"><span class="svc-sw"></span></div>
+                    <div class="svc-info">
+                        <div class="svc-title"><strong>Benefício Fiscal SC / ES</strong><span class="svc-tag tag-eco">Economia</span></div>
+                        <p>Incentivos fiscais dos principais polos de importação do Brasil &mdash; Santa Catarina (TTD) e Vitória. Redução via regime tributário especial.</p>
+                    </div>
+                    <div class="svc-price"><span class="price-v">−4%</span><span class="price-l">valor final</span></div>
+                </label>
+                <label class="svc-row">
+                    <div class="svc-tg"><input type="checkbox" class="svc-toggle"><span class="svc-sw"></span></div>
+                    <div class="svc-info">
+                        <div class="svc-title"><strong>Despacho Aduaneiro</strong><span class="svc-tag tag-log">Logística</span></div>
+                        <p>Desembaraço completo: documentação, classificação fiscal, licenciamento, registro de DI e liberação da carga.</p>
+                    </div>
+                    <div class="svc-price"><span class="price-v">Sob consulta</span><span class="price-l">por embarque</span></div>
+                </label>
+                <label class="svc-row">
+                    <div class="svc-tg"><input type="checkbox" class="svc-toggle"><span class="svc-sw"></span></div>
+                    <div class="svc-info">
+                        <div class="svc-title"><strong>Hedge Cambial</strong><span class="svc-tag tag-fin">Financeiro</span></div>
+                        <p>Trave a taxa do dólar desde o fechamento do pedido. Saiba exatamente quanto será pago no câmbio e proteja sua margem.</p>
+                    </div>
+                    <div class="svc-price"><span class="price-v">Sob consulta</span><span class="price-l">por operação</span></div>
+                </label>
+                <label class="svc-row">
+                    <div class="svc-tg"><input type="checkbox" class="svc-toggle"><span class="svc-sw"></span></div>
+                    <div class="svc-info">
+                        <div class="svc-title"><strong>Fechamento de Câmbio</strong><span class="svc-tag tag-fin">Financeiro</span></div>
+                        <p>Segurança e melhores taxas no fechamento. Operação conduzida por especialistas com acesso às principais mesas do mercado.</p>
+                    </div>
+                    <div class="svc-price"><span class="price-v">Melhor taxa</span><span class="price-l">do mercado</span></div>
+                </label>
+                <label class="svc-row">
+                    <div class="svc-tg"><input type="checkbox" class="svc-toggle"><span class="svc-sw"></span></div>
+                    <div class="svc-info">
+                        <div class="svc-title"><strong>Frete Porto &rarr; Armazém</strong><span class="svc-tag tag-port">Portuário</span></div>
+                        <p>Frete rodoviário do porto até o seu armazém. Inclui seguro e rastreamento em tempo real, com transportadores qualificados.</p>
+                    </div>
+                    <div class="svc-price"><span class="price-v">Sob consulta</span><span class="price-l">por embarque</span></div>
+                </label>
+            </div>
+        </div>
+        <div class="svc-summary fade-in">
+            <div class="svc-summary-i">
+                <span class="svc-summary-l">Serviços selecionados:</span>
+                <span class="svc-summary-c" id="svcCount">0</span>
+                <span class="svc-summary-l">&nbsp;de 5</span>
+            </div>
+            <button type="button" class="btn-p" id="openProposalBtn" style="font-size:.9rem;padding:.75rem 1.4rem;border:none;cursor:pointer">Solicitar Proposta Personalizada
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- PROPOSAL MODAL -->
+<div class="modal" id="proposalModal" aria-hidden="true" role="dialog" aria-labelledby="proposalTitle">
+    <div class="modal-bg" data-close></div>
+    <div class="modal-card" role="document">
+        <button class="modal-x" type="button" data-close aria-label="Fechar">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="modal-hd">
+            <div class="sl" style="margin-bottom:.4rem">Proposta Personalizada</div>
+            <h3 id="proposalTitle">Solicite sua proposta</h3>
+            <p>Preencha os dados abaixo. Entraremos em contato em até 1 dia útil com a proposta sob medida.</p>
+        </div>
+        <form class="modal-form" id="proposalForm" novalidate>
+            <div class="f-row">
+                <div class="f-g">
+                    <label for="f-empresa">Nome da empresa <span class="req">*</span></label>
+                    <input type="text" id="f-empresa" name="empresa" required autocomplete="organization">
+                </div>
+                <div class="f-g">
+                    <label for="f-contato">Contato <span class="req">*</span></label>
+                    <input type="text" id="f-contato" name="contato" required autocomplete="name">
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-g">
+                    <label for="f-funcao">Função</label>
+                    <input type="text" id="f-funcao" name="funcao" autocomplete="organization-title">
+                </div>
+                <div class="f-g">
+                    <label for="f-email">E-mail <span class="req">*</span></label>
+                    <input type="email" id="f-email" name="email" required autocomplete="email">
+                </div>
+            </div>
+            <div class="f-row">
+                <div class="f-g">
+                    <label for="f-telefone">Telefone <span class="req">*</span></label>
+                    <input type="tel" id="f-telefone" name="telefone" required autocomplete="tel">
+                </div>
+                <div class="f-g">
+                    <label for="f-consumo">Consumo mensal de Barrilha Leve</label>
+                    <input type="text" id="f-consumo" name="consumo" placeholder="ex.: 50 toneladas/mês">
+                </div>
+            </div>
+            <div class="f-g">
+                <label>É importador direto?</label>
+                <label class="f-toggle-row">
+                    <span class="f-tg"><input type="checkbox" id="f-importador" name="importador" class="svc-toggle"><span class="svc-sw"></span></span>
+                    <span class="f-toggle-lbl" id="importadorLbl">Não</span>
+                </label>
+            </div>
+            <div class="f-g f-porto" id="portoGroup" hidden>
+                <label for="f-porto">Porto de destino</label>
+                <input type="text" id="f-porto" name="porto" placeholder="ex.: Itajaí/SC, Santos/SP, Vitória/ES">
+            </div>
+            <div class="f-g">
+                <label for="f-obs">Observações</label>
+                <textarea id="f-obs" name="observacoes" rows="3" placeholder="Detalhes adicionais, cronograma de embarques, dúvidas..."></textarea>
+            </div>
+            <div class="f-g" id="svcSelectedBox" hidden>
+                <label>Serviços adicionais selecionados</label>
+                <div class="f-pills" id="svcPills"></div>
+            </div>
+            <div class="modal-ft">
+                <button type="button" class="btn-s" data-close>Cancelar</button>
+                <button type="submit" class="btn-p">Enviar Solicitação
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- APLICAÇÕES -->
+<section class="apps" id="aplicacoes">
+    <div class="ctn">
+        <div class="sl fade-in">Aplicações</div>
+        <h2 class="st fade-in">Principais Aplicações</h2>
+        <p class="ss fade-in">Suporte alcalino, regulador de pH e insumo para formulações industriais que exigem Soda Ash Premium Grade.</p>
+        <div class="apps-g stagger">
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1584727638096-042c45049ebe?w=800&h=450&fit=crop&q=80" alt="Indústria do Vidro - garrafas" loading="lazy"></div>
+                <div class="ac-b"><h3>Indústria do Vidro</h3><p>Fundente essencial na produção de vidros planos, de embalagem e especiais, reduzindo a temperatura de fusão da sílica.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1585421514738-01798e348b17?w=800&h=450&fit=crop&q=80" alt="Detergentes e Sabões" loading="lazy"></div>
+                <div class="ac-b"><h3>Detergentes e Sabões</h3><p>Matéria-prima na fabricação de detergentes em pó, sabões e produtos de limpeza, atuando como alcalinizante e sequestrante.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=800&h=450&fit=crop&q=80" alt="Tratamento de Água" loading="lazy"></div>
+                <div class="ac-b"><h3>Tratamento de Água</h3><p>Correção de pH, remoção de dureza e neutralização de efluentes ácidos em estações de tratamento de água e saneamento.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?w=800&h=450&fit=crop&q=80" alt="Indústria Química - laboratório" loading="lazy"></div>
+                <div class="ac-b"><h3>Indústria Química</h3><p>Insumo básico na síntese de silicatos, fosfatos, cromatos, nitritos e diversos sais sódicos de uso industrial.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1586952518485-11b180e92764?w=800&h=450&fit=crop&q=80" alt="Celulose e Papel - rolos de papel" loading="lazy"></div>
+                <div class="ac-b"><h3>Celulose e Papel</h3><p>Controle de pH e ajuste alcalino nos processos de polpação, branqueamento e recuperação química do licor.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=450&fit=crop&q=80" alt="Indústria Têxtil - fios e tecidos" loading="lazy"></div>
+                <div class="ac-b"><h3>Indústria Têxtil</h3><p>Agente alcalinizante em tingimento, mercerização do algodão e neutralização de banhos ácidos têxteis.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1535320903710-d993d3d77d29?w=800&h=450&fit=crop&q=80" alt="Metalurgia - usina siderúrgica" loading="lazy"></div>
+                <div class="ac-b"><h3>Metalurgia</h3><p>Fluxo de fundição, dessulfuração de ferro gusa e tratamento de superfícies metálicas em processos siderúrgicos.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?w=800&h=450&fit=crop&q=80" alt="Mineração" loading="lazy"></div>
+                <div class="ac-b"><h3>Mineração</h3><p>Flotação de minérios, controle de pH em processos hidrometalúrgicos e recuperação de lítio e outros metais.</p></div>
+            </div>
+            <div class="ac fade-in">
+                <div class="ac-img"><img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=800&h=450&fit=crop&q=80" alt="Tratamento de Piscinas" loading="lazy"></div>
+                <div class="ac-b"><h3>Tratamento de Piscinas</h3><p>Elevação do pH e da alcalinidade total da água, prevenindo corrosão de equipamentos e garantindo maior eficiência dos produtos sanitizantes.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SPECS -->
+<section class="specs" id="especificacoes">
+    <div class="ctn">
+        <div class="sl fade-in">Especificações</div>
+        <h2 class="st fade-in">Dados Técnicos</h2>
+        <div class="specs-g">
+            <div class="stbl fade-left">
+                <div class="stbl-h"><h3>Especificações do Produto &mdash; Barrilha Leve (Premium Grade)</h3></div>
+                <div class="sr"><span class="l">Produto</span><span class="v">Soda Ash Light (Sodium Carbonate)</span></div>
+                <div class="sr"><span class="l">Sinônimos</span><span class="v">Barrilha Leve &bull; Calcined Soda</span></div>
+                <div class="sr"><span class="l">Fórmula Molecular</span><span class="v">Na&#8322;CO&#8323;</span></div>
+                <div class="sr"><span class="l">Peso Molecular</span><span class="v">105,99 g/mol</span></div>
+                <div class="sr"><span class="l">Aparência</span><span class="v">Pó branco cristalino, sólido</span></div>
+                <div class="sr"><span class="l">Alcalinidade Total (base seca)</span><span class="v">99,27% &bull; min. 99,2%</span></div>
+                <div class="sr"><span class="l">Alcalinidade Total (base úmida)</span><span class="v">99,08% &bull; min. 97,9%</span></div>
+                <div class="sr"><span class="l">NaCl (base seca)</span><span class="v">0,58% &bull; max. 0,70%</span></div>
+                <div class="sr"><span class="l">Ferro Fe (base seca)</span><span class="v">0,0015% &bull; max. 0,0035%</span></div>
+                <div class="sr"><span class="l">Insolúveis em água</span><span class="v">0,011% &bull; max. 0,03%</span></div>
+                <div class="sr"><span class="l">Densidade Aparente (bulk)</span><span class="v">656 kg/m³</span></div>
+                <div class="sr"><span class="l">Densidade Real</span><span class="v">2,53 g/cm³ a 20°C</span></div>
+                <div class="sr"><span class="l">Solubilidade em água</span><span class="v">212,5 g/L a 20°C</span></div>
+                <div class="sr"><span class="l">pH (4 g/L a 25°C)</span><span class="v">11,16</span></div>
+                <div class="sr"><span class="l">Ponto de Fusão</span><span class="v">851°C</span></div>
+                <div class="sr"><span class="l">Número CAS</span><span class="v">497-19-8</span></div>
+                <div class="sr"><span class="l">Número EC</span><span class="v">207-838-8</span></div>
+                <div class="sr"><span class="l">Classificação CLP (UE)</span><span class="v">Eye Irrit. 2 &bull; H319 &bull; GHS07</span></div>
+                <div class="sr"><span class="l">Norma</span><span class="v">GB/T 210-2022</span></div>
+                <div class="sr"><span class="l">Referência de Lote</span><span class="v">20260214A</span></div>
+                <div class="sr"><span class="l">Classificação ONU</span><span class="v">Não regulamentado</span></div>
+            </div>
+            <div class="sinfo fade-right">
+                <div class="sh">
+                    <h4>Qualidade Certificada</h4>
+                    <p>Produto Premium Grade conforme norma <strong>GB/T 210-2022</strong>, com certificações ISO 9001:2025, ISO 14.001:2025, ISO 45.001:2025, Non-GMO e ZDHC. Cada lote é acompanhado do respectivo Certificado de Análise (CoA).</p>
+                </div>
+                <div class="sh">
+                    <h4>Embalagem</h4>
+                    <p><strong>Jumbo Bag de 1.000 kg:</strong> contentor flexível (FIBC) com liner interno de polietileno, protegendo o produto contra umidade durante transporte e armazenamento. Lote de referência: 500 toneladas.</p>
+                </div>
+                <div class="sh">
+                    <h4>Armazenamento</h4>
+                    <p>Local seco, coberto e ventilado. Manter embalagens fechadas e protegidas da umidade. Produto higroscópico: a exposição ao ar úmido pode causar empedramento. Evitar contato com ácidos.</p>
+                </div>
+                <div class="sh">
+                    <h4>Segurança e Transporte</h4>
+                    <p>Classificação CLP: <strong>Eye Irrit. 2 &bull; H319 (GHS07 - Atenção)</strong> &mdash; causa irritação ocular grave. Utilizar EPI conforme FISPQ/MSDS. Não classificado como perigoso para transporte (ANTT, IMO, ADR).</p>
+                </div>
+                <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.5rem">
+                    <a href="BL%20TDS.pdf" download target="_blank" rel="noopener" class="btn-p" style="flex:1;justify-content:center;min-width:180px;font-size:.88rem;padding:.7rem 1rem">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Dados Técnicos
+                    </a>
+                    <a href="BL%20MSDS.pdf" download target="_blank" rel="noopener" class="btn-p btn-danger" style="flex:1;justify-content:center;min-width:180px;font-size:.88rem;padding:.7rem 1rem;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Ficha de Segurança (MSDS)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MISSÃO -->
+<section class="mission" style="text-align:center">
+    <div class="ctn">
+        <div class="sl fade-in" style="justify-content:center">Nossa Missão</div>
+        <div class="mission-quote fade-in">
+            <p style="color:var(--t2);font-size:1.1rem;max-width:650px;margin:auto;line-height:1.9;font-style:italic">"Ser o parceiro preferencial de clientes e fornecedores, oferecendo soluções eficientes e responsáveis para a cadeia de suprimentos químicos, com foco em valor e redução de emissões."</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contato">
+    <div class="ctn">
+        <div class="sl fade-in" style="justify-content:center">Contato</div>
+        <h2 class="fade-in">Solicite sua Cotação</h2>
+        <p class="fade-in" style="color:var(--t2);font-size:1.05rem;margin-bottom:1.8rem">Entre em contato para condições especiais de fornecimento e logística personalizada.</p>
+        <div class="cta-b fade-in">
+            <button type="button" class="btn-p" data-open-proposal style="border:none;cursor:pointer;font:inherit">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                Cotação
+            </button>
+            <a href="https://instabio.cc/7111419izRZo0" target="_blank" rel="noopener" class="btn-p" style="background:#25d366;color:#fff">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="ft-i">
+        <div class="ft-brand">
+            <img src="https://ekoquim.com/wp-content/uploads/2026/01/Ekoquim_Logo_NW.webp" alt="Ekoquim">
+            <p>Conectamos os principais fabricantes de matérias-primas químicas aos mercados da América Latina.</p>
+            <div class="ft-soc">
+                <a href="https://www.linkedin.com/company/ekoquim/" target="_blank" rel="noopener">in</a>
+                <a href="https://www.instagram.com/ekoquim/" target="_blank" rel="noopener">ig</a>
+                <a href="https://youtube.com/@flaviok74" target="_blank" rel="noopener">yt</a>
+            </div>
+        </div>
+        <div class="ft-col">
+            <h4>Escritórios</h4>
+            <p>R. Fermino Vieira Cordeiro, 3750<br>Espinheiros - Itajaí/SC<br>88317-200</p><br>
+            <p>Av. Nações Unidas, 17.007<br>Torre Sigma, 8° andar<br>São Paulo/SP</p>
+        </div>
+        <div class="ft-col">
+            <h4>Contato</h4>
+            <a href="https://instabio.cc/7111419izRZo0" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="mailto:sac@ekoquim.com">sac@ekoquim.com</a><br>
+            <a href="https://ekoquim.com" target="_blank" rel="noopener">www.ekoquim.com</a>
+        </div>
+        <div class="ft-col">
+            <h4>Links</h4>
+            <a href="https://ekoquim.com/#sobre">Sobre Nós</a>
+            <a href="https://ekoquim.com/#portfolio">Portfólio</a>
+            <a href="https://ekoquim.com/wp-content/uploads/2026/03/GENERAL-SALES-TERMS-CONDITIONS-EKOQUIM-LIMITED.pdf" target="_blank">Termos de Venda</a>
+            <a href="https://ekoquim.com/wp-content/uploads/2026/03/GENERAL-TERMS-CONDITIONS-OF-PURCHASE-EKOQUIM-LIMITED.pdf" target="_blank">Termos de Compra</a>
+        </div>
+    </div>
+    <div class="ft-bot">
+        <img src="https://ekoquim.com/wp-content/uploads/2026/02/selo.png" alt="We Connect People, We Connect Business">
+        <span>&copy; 2026 Ekoquim. Todos os direitos reservados.</span>
+    </div>
+</footer>
+
+<!-- WHATSAPP FAB -->
+<a href="https://instabio.cc/7111419izRZo0" class="wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+// ── Sparks / rising particles background ──
+(function(){
+    const canvas = document.getElementById('sparksCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0;
+
+    function resize(){
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive:true });
+
+    // Tiffany teal palette: hue ~170-185 (teal/turquoise)
+    const HUES = [168, 172, 176, 180, 184];
+    const sparks = [];
+    const MAX = prefersReduced ? 40 : 140;
+
+    function spawn(){
+        sparks.push({
+            x: Math.random() * W,
+            y: H + Math.random() * 20,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -(0.35 + Math.random() * 1.4),
+            size: 0.25 + Math.random() * 0.85,
+            life: 1,
+            decay: 0.0022 + Math.random() * 0.005,
+            hue: HUES[(Math.random() * HUES.length) | 0],
+            twinkle: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.04 + Math.random() * 0.08
+        });
+    }
+
+    // Pre-populate so it does not start empty
+    for (let i = 0; i < 40; i++){
+        sparks.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -(0.35 + Math.random() * 1.4),
+            size: 0.25 + Math.random() * 0.85,
+            life: 0.2 + Math.random() * 0.8,
+            decay: 0.0022 + Math.random() * 0.005,
+            hue: HUES[(Math.random() * HUES.length) | 0],
+            twinkle: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.04 + Math.random() * 0.08
+        });
+    }
+
+    let last = performance.now();
+    function tick(now){
+        const dt = Math.min((now - last) / 16.67, 3); // normalized delta
+        last = now;
+
+        // soft trail: fade previous frame instead of clearing
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        // spawn rate
+        if (sparks.length < MAX) {
+            const spawnCount = prefersReduced ? 1 : 2;
+            for (let k = 0; k < spawnCount; k++){
+                if (Math.random() < 0.6) spawn();
+            }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--){
+            const s = sparks[i];
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.life -= s.decay * dt;
+            s.twinkle += s.twinkleSpeed * dt;
+
+            if (s.life <= 0 || s.y < -20){
+                sparks.splice(i, 1);
+                continue;
+            }
+
+            const flicker = 0.7 + Math.sin(s.twinkle) * 0.3;
+            const alpha = Math.max(0, s.life) * flicker;
+            const r = s.size * (0.9 + flicker * 0.4);
+
+            // outer glow
+            const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 6);
+            grad.addColorStop(0, `hsla(${s.hue},95%,75%,${alpha})`);
+            grad.addColorStop(0.35, `hsla(${s.hue},90%,60%,${alpha * 0.35})`);
+            grad.addColorStop(1, `hsla(${s.hue},90%,55%,0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r * 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // bright core
+            ctx.fillStyle = `hsla(${s.hue},100%,90%,${alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+})();
+
+// ── Scroll Reveal with stagger support ──
+const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.fade-in,.fade-left,.fade-right,.scale-in').forEach(el => obs.observe(el));
+
+// ── Nav shadow + active section highlight ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-l a:not(.nav-cta)');
+
+window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    // Nav shadow
+    document.getElementById('mainNav').classList.toggle('scrolled', sy > 50);
+
+    // Scroll progress bar
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? (sy / docH) * 100 : 0;
+    document.getElementById('scrollProgress').style.width = pct + '%';
+
+    // Active nav link
+    let current = '';
+    sections.forEach(s => {
+        if (sy >= s.offsetTop - 200) current = s.getAttribute('id');
+    });
+    navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+}, { passive: true });
+
+// ── Counter animation ──
+const counters = document.querySelectorAll('[data-count]');
+let counted = false;
+const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting && !counted) {
+            counted = true;
+            counters.forEach(c => {
+                const target = parseInt(c.dataset.count);
+                const duration = 1400;
+                const start = performance.now();
+                const animate = (now) => {
+                    const elapsed = now - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    c.textContent = Math.round(target * eased).toLocaleString('pt-BR');
+                    if (progress < 1) requestAnimationFrame(animate);
+                };
+                requestAnimationFrame(animate);
+            });
+        }
+    });
+}, { threshold: 0.5 });
+counters.forEach(c => counterObs.observe(c));
+
+// ── Services toggles: live count ──
+(function(){
+    const toggles = document.querySelectorAll('.svc-toggle');
+    const countEl = document.getElementById('svcCount');
+    if (!toggles.length) return;
+    function selectedTitles(){
+        return [...toggles].filter(t=>t.checked).map(t=>t.closest('.svc-row')?.querySelector('.svc-title strong')?.textContent.trim()).filter(Boolean);
+    }
+    function update(){
+        const sel = selectedTitles();
+        if (countEl) countEl.textContent = sel.length;
+    }
+    toggles.forEach(t => t.addEventListener('change', update));
+    update();
+    window.__getSelectedServices = selectedTitles;
+})();
+
+// ── Proposal modal ──
+(function(){
+    const modal = document.getElementById('proposalModal');
+    const openBtn = document.getElementById('openProposalBtn');
+    const form = document.getElementById('proposalForm');
+    const portoGroup = document.getElementById('portoGroup');
+    const pillsBox = document.getElementById('svcSelectedBox');
+    const pillsEl = document.getElementById('svcPills');
+    if (!modal || !openBtn || !form) return;
+
+    function refreshPills(){
+        const sel = (window.__getSelectedServices && window.__getSelectedServices()) || [];
+        if (!pillsEl) return;
+        if (!sel.length){ pillsBox.hidden = true; pillsEl.innerHTML = ''; return; }
+        pillsBox.hidden = false;
+        pillsEl.innerHTML = sel.map(s => `<span class="f-pill">${s.replace(/[<>&]/g,'')}</span>`).join('');
+    }
+    function open(){
+        refreshPills();
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden','false');
+        document.body.classList.add('modal-open');
+        setTimeout(()=>document.getElementById('f-empresa')?.focus(), 60);
+    }
+    function close(){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden','true');
+        document.body.classList.remove('modal-open');
+    }
+    openBtn.addEventListener('click', open);
+    document.querySelectorAll('[data-open-proposal]').forEach(el => el.addEventListener('click', open));
+    modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+
+    // Importador toggle: show Porto field + update label
+    const impToggle = document.getElementById('f-importador');
+    const impLbl = document.getElementById('importadorLbl');
+    if (impToggle) {
+        impToggle.addEventListener('change', () => {
+            portoGroup.hidden = !impToggle.checked;
+            if (impLbl) impLbl.textContent = impToggle.checked ? 'Sim' : 'Não';
+        });
+    }
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const get = k => (fd.get(k) || '').toString().trim();
+        const sel = (window.__getSelectedServices && window.__getSelectedServices()) || [];
+        const isImportador = !!(impToggle && impToggle.checked);
+        const porto = get('porto');
+        const lines = [
+            `Empresa: ${get('empresa')}`,
+            `Contato: ${get('contato')}`,
+            `Função: ${get('funcao') || '-'}`,
+            `E-mail: ${get('email')}`,
+            `Telefone: ${get('telefone')}`,
+            `Importador direto: ${isImportador ? 'Sim' : 'Não'}`
+        ];
+        if (isImportador) lines.push(`Porto de destino: ${porto || '-'}`);
+        lines.push(`Consumo mensal de Barrilha Leve: ${get('consumo') || '-'}`);
+        if (sel.length) lines.push('Serviços adicionais: ' + sel.join(', '));
+        const obs = get('observacoes');
+        if (obs) lines.push('', 'Observações:', obs);
+        const subject = 'Proposta Barrilha Leve - ' + (get('empresa') || 'Nova solicitação');
+        const body = lines.join('\n');
+        window.location.href = 'mailto:sac@ekoquim.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        setTimeout(close, 300);
+    });
+})();
+
+// ── Parallax on scroll (desktop only) ──
+if (window.matchMedia('(min-width:969px)').matches) {
+    const parallaxEls = document.querySelectorAll('[data-parallax]');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            requestAnimationFrame(() => {
+                const sy = window.scrollY;
+                parallaxEls.forEach(el => {
+                    const speed = parseFloat(el.dataset.parallax);
+                    const rect = el.getBoundingClientRect();
+                    const offset = (rect.top + sy - window.innerHeight / 2) * speed;
+                    el.style.transform = `translateY(${offset}px)`;
+                });
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }, { passive: true });
+
+    // ── Tilt effect on product image ──
+    const heroImg = document.querySelector('.hero-img img');
+    if (heroImg) {
+        const heroSection = document.querySelector('.hero');
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            heroImg.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 6}deg) translateY(${Math.sin(Date.now() / 800) * 14}px)`;
+        });
+        heroSection.addEventListener('mouseleave', () => {
+            heroImg.style.transform = '';
+        });
+    }
+}
+</script>
+
+</body>
+</html>
